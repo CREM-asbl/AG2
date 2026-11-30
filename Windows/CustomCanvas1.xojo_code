@@ -522,9 +522,35 @@ Inherits Canvas
 		    dim msg As new MessageDialog
 		    msg.IconType = MessageDialog.IconTypes.Caution
 		    msg.Message = "L'image de fond d'écran " + FondsEcran.name + " n'est plus disponible"
-		    call msg.ShowModal
-		    FondsEcran = nil
-		    return
+		    msg.ActionButton.Caption = "Recharger"
+		    msg.AlternateActionButton.Caption = "Continuer sans fond"
+		    msg.AlternateActionButton.Visible = True
+		    dim choice As MessageDialogButton
+		    choice = msg.ShowModal
+		    Select Case choice
+		    Case msg.ActionButton
+		      dim f As FolderItem
+		      f = GetOpenFolderItem(FileAGTypes.Image)
+		      if f <> nil then
+		        image = Picture.Open(f)
+		        if image <> nil then
+		          FondsEcran.image = image
+		          FondsEcran.Name = f.Name
+		        else
+		          FondsEcran = nil
+		          return
+		        end if
+		      else
+		        FondsEcran = nil
+		        return
+		      end if
+		    Case msg.AlternateActionButton
+		      FondsEcran = nil
+		      return
+		    Case Else
+		      FondsEcran = nil
+		      return
+		    End Select
 		  end if
 		  fondLeft = 0
 		  fondTop = 0

@@ -194,25 +194,42 @@ Protected Class WindContent
 		      Return True
 		    end if
 		    f = f.child(s1)
-		    if f = nil Or Not f.Exists then
-		      System.DebugLog("WindContent.ChargerPrefs: fichier fond introuvable, ignore")
+		    dim fondMissing As Boolean
+		    fondMissing = (f = nil Or Not f.Exists)
+		    if not fondMissing then
+		      pic = Picture.Open(f)
+		      if pic = nil then
+		        fondMissing = True
+		      end if
+		    end if
+		    if fondMissing then
+		      System.DebugLog("WindContent.ChargerPrefs: fichier fond introuvable/illisible, choix offert")
 		      dim msg As new MessageDialog
 		      msg.IconType = MessageDialog.IconTypes.Caution
 		      msg.Message = "L'image de fond d'écran " + s1 + " n'est plus disponible"
-		      call msg.ShowModal
+		      msg.ActionButton.Caption = "Recharger"
+		      msg.AlternateActionButton.Caption = "Continuer sans fond"
+		      msg.AlternateActionButton.Visible = True
+		      dim choice As MessageDialogButton
+		      choice = msg.ShowModal
+		      Select Case choice
+		      Case msg.ActionButton
+		        dim nf As FolderItem
+		        nf = GetOpenFolderItem(FileAGTypes.Image)
+		        if nf <> nil then
+		          pic = Picture.Open(nf)
+		          if pic <> nil and can <> nil then
+		            can.setFondEcran(pic, nf.Name)
+		            can.alignFondEcran(s2)
+		          end if
+		        end if
+		      Case msg.AlternateActionButton
+		        ' continue without background
+		      End Select
 		      Return True
 		    end if
 		    if can = nil then
 		      System.DebugLog("WindContent.ChargerPrefs: can nil, fond ignore")
-		      Return True
-		    end if
-		    pic = Picture.Open(f)
-		    if pic = nil then
-		      System.DebugLog("WindContent.ChargerPrefs: image illisible, fond ignore")
-		      dim msg As new MessageDialog
-		      msg.IconType = MessageDialog.IconTypes.Caution
-		      msg.Message = "L'image de fond d'écran " + s1 + " n'est plus disponible"
-		      call msg.ShowModal
 		      Return True
 		    end if
 		    can.setFondEcran(pic, f.Name)
