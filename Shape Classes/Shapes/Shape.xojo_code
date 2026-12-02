@@ -3699,9 +3699,20 @@ Protected Class Shape
 		  end if
 
 		  if self isa point then
-		    coord.tab(0) = point(self).bpt
+		    if UBound(coord.tab) >= 0 and point(self).bpt <> nil then
+		      coord.tab(0) = point(self).bpt
+		    end if
 		  else
 		    for i = 0 to npts-1
+		      if i > UBound(points) or i > UBound(coord.tab) then
+		        continue
+		      end if
+		      if points(i) = nil then
+		        continue
+		      end if
+		      if points(i).bpt = nil then
+		        continue
+		      end if
 		      coord.tab(i) = points(i).bpt
 		    next
 		  end if
@@ -4687,12 +4698,18 @@ Protected Class Shape
 		  dim s as point
 		  dim sh as shape
 
+		  if EL = nil then
+		    return nil
+		  end if
 		  num = Val(EL.GetAttribute("Id"))
 		  sh = CurrentContent.theobjects.GetShape(num)
 		  if sh = nil then
 		    s = new Point(objects,EL)
 		  elseif sh isa point then
 		    s = Point(sh)
+		  end if
+		  if s = nil then
+		    return nil
 		  end if
 		  if  Val(EL.GetAttribute("Standard"))= 1 then
 		    s.std = true
@@ -4706,9 +4723,17 @@ Protected Class Shape
 		  dim i as integer
 		  dim s as point
 
-
+		  if Temp = nil then
+		    return
+		  end if
 		  for i = 0 to npts-1
+		    if i >= Temp.ChildCount then
+		      continue
+		    end if
 		    s = XMLreadpoint(XMLElement(Temp.Child(i)))
+		    if s = nil then
+		      continue
+		    end if
 		    setpoint(s)
 		    Points.append s
 		  next

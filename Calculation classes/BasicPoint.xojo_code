@@ -77,6 +77,9 @@ Protected Class BasicPoint
 		Function Distance(a as BasicPoint) As double
 		  dim b as BasicPoint
 		  
+		  if a = nil then
+		    return 0
+		  end if
 		  b = self-a
 		  return b.norme
 		  

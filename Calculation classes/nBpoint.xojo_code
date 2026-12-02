@@ -380,11 +380,26 @@ Protected Class nBpoint
 		Sub Constructor(s as shape)
 		  dim i as integer
 		  
+		  if s = nil then
+		    return
+		  end if
 		  if not s isa point then
 		    for i = 0 to s.npts-1
+		      if i > UBound(s.points) then
+		        continue
+		      end if
+		      if s.points(i) = nil then
+		        continue
+		      end if
+		      if s.points(i).bpt = nil then
+		        continue
+		      end if
 		      append s.points(i).bpt
 		    next
 		  else
+		    if point(s).bpt = nil then
+		      return
+		    end if
 		    append point(s).bpt
 		  end if
 		  
