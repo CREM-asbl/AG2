@@ -532,10 +532,23 @@ Inherits nBpoint
 		Sub Constructor(s as shape)
 		  dim i as integer
 
+		  if s = nil then
+		    return
+		  end if
 		  if s.npts <> 2 then
 		    return
 		  end if
-
+		  if UBound(s.points) < 1 then
+		    return
+		  end if
+		  for i = 0 to 1
+		    if s.points(i) = nil then
+		      return
+		    end if
+		    if s.points(i).bpt = nil then
+		      return
+		    end if
+		  next
 		  for i = 0 to 1
 		    append s.points(i).bpt
 		  next
@@ -588,6 +601,9 @@ Inherits nBpoint
 
 	#tag Method, Flags = &h0
 		Function First() As basicPoint
+		  if UBound(Tab) < 0 then
+		    return nil
+		  end if
 		  return Tab(0)
 		End Function
 	#tag EndMethod
@@ -694,12 +710,18 @@ Inherits nBpoint
 
 	#tag Method, Flags = &h0
 		Function Second() As BasicPoint
+		  if UBound(Tab) < 1 then
+		    return nil
+		  end if
 		  return Tab(1)
 		End Function
 	#tag EndMethod
 
 	#tag Method, Flags = &h0
 		Sub Setlongueur()
+		  if First = nil or Second = nil then
+		    return
+		  end if
 		  longueur= First.distance(Second)
 		End Sub
 	#tag EndMethod
