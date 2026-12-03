@@ -92,15 +92,20 @@ function Build-One([string]$a, [string]$stageOverride, [string]$srcOverride, [st
 }
 
 if ($Arch -eq "both") {
-  $m64 = Build-One "x64" "" "" $BuildsDir
-  $m86 = Build-One "x86" "" "" $BuildsDir
+  $m64 = Build-One "x64" "" "" $BuildsDir | Select-Object -Last 1
+  $m86 = Build-One "x86" "" "" $BuildsDir | Select-Object -Last 1
   if ($NoPack) { return }
   $makeappx = FindMakeAppx
   if (-not $makeappx) { throw "makeappx.exe introuvable: installer Windows SDK (App packaging tools) ou MSIX Packaging Tool" }
   $out = if ($OutDir) { $OutDir } else { Join-Path (Join-Path $root "Builds - AG") "dist" }
+  New-Item -ItemType Directory -Path $out -Force | Out-Null
+  $bundleIn = Join-Path $env:TEMP "ag2-msix-bundle-in"
+  Remove-Item -Recurse -Force $bundleIn -ErrorAction SilentlyContinue
+  New-Item -ItemType Directory -Force -Path $bundleIn | Out-Null
+  Copy-Item $m64, $m86 $bundleIn -Force
   $bundle = Join-Path $out "AG2-$ver-windows.msixbundle"
   if (Test-Path $bundle) { Remove-Item $bundle -Force }
-  & $makeappx bundle /d $out /p $bundle /bv $quad 2>&1 | Out-String | Write-Output
+  & $makeappx bundle /d $bundleIn /p $bundle /bv $quad 2>&1 | Out-String | Write-Output
   if ($LASTEXITCODE -ne 0 -or -not (Test-Path $bundle)) { throw "makeappx bundle Echec (voir log ci-dessus)" }
   Write-Output "package-msix bundle: $bundle"
 } else {
