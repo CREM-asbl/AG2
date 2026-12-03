@@ -13,7 +13,8 @@ param(
   [switch]$NoPack,
   [string]$StageDir = "",
   [string]$SrcDir = "",
-  [string]$OutDir = ""
+  [string]$OutDir = "",
+  [string]$BuildsDir = ""
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -44,11 +45,12 @@ function FindMakeAppx() {
   return $null
 }
 
-function Build-One([string]$a, [string]$stageOverride, [string]$srcOverride) {
+function Build-One([string]$a, [string]$stageOverride, [string]$srcOverride, [string]$buildsOverride) {
   $t0 = Get-Date
   $buildName = if ($a -eq "x64") { "Windows 64 bit" } else { "Windows" }
-  $src = if ($srcOverride) { $srcOverride } else { Join-Path (Join-Path (Join-Path $root "Builds - AG") $buildName) "AG2" }
-  if (-not (Test-Path $src -PathType Container)) { throw "Dossier build Windows introuvable: $src (lancer build IDE d'abord)" }
+  $buildsRoot = if ($buildsOverride) { $buildsOverride } elseif ($env:AG2_BUILDS) { $env:AG2_BUILDS } else { Join-Path $root "Builds - AG" }
+  $src = if ($srcOverride) { $srcOverride } else { Join-Path (Join-Path $buildsRoot $buildName) "AG2" }
+  if (-not (Test-Path $src -PathType Container)) { throw "Dossier build Windows introuvable: $src (lancer build IDE d'abord ou -BuildsDir)" }
   $exe = Get-ChildItem -Path $src -Filter "AG2.exe" | Select-Object -First 1
   if (-not $exe) { throw "AG2.exe introuvable sous $src" }
   $stage = if ($stageOverride) { $stageOverride } else { Join-Path $env:TEMP "ag2-msix-$a" }
@@ -90,17 +92,17 @@ function Build-One([string]$a, [string]$stageOverride, [string]$srcOverride) {
 }
 
 if ($Arch -eq "both") {
-  $m64 = Build-One "x64" "" ""
-  $m86 = Build-One "x86" "" ""
+  $m64 = Build-One "x64" "" "" $BuildsDir
+  $m86 = Build-One "x86" "" "" $BuildsDir
   if ($NoPack) { return }
   $makeappx = FindMakeAppx
   if (-not $makeappx) { throw "makeappx.exe introuvable: installer Windows SDK (App packaging tools) ou MSIX Packaging Tool" }
   $out = if ($OutDir) { $OutDir } else { Join-Path (Join-Path $root "Builds - AG") "dist" }
   $bundle = Join-Path $out "AG2-$ver-windows.msixbundle"
   if (Test-Path $bundle) { Remove-Item $bundle -Force }
-  & $makeappx bundle /d $out /p $bundle /bv $quad /nv 2>&1 | Out-String | Write-Output
-  if ($LASTEXITCODE -ne 0 -or -not (Test-Path $bundle)) { throw "makeappx bundle Echec" }
+  & $makeappx bundle /d $out /p $bundle /bv $quad 2>&1 | Out-String | Write-Output
+  if ($LASTEXITCODE -ne 0 -or -not (Test-Path $bundle)) { throw "makeappx bundle Echec (voir log ci-dessus)" }
   Write-Output "package-msix bundle: $bundle"
 } else {
-  Build-One $Arch $StageDir $SrcDir | Out-Null
+  Build-One $Arch $StageDir $SrcDir $BuildsDir | Out-Null
 }
