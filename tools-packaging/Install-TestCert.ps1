@@ -14,7 +14,9 @@ $ErrorActionPreference = "Stop"
 if (-not (Test-Path $CerPath)) { throw "CER introuvable: $CerPath" }
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
-  Start-Process powershell -Verb RunAs -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -CerPath `"$CerPath`" $(if ($Install) { "-Install `"$Install`"" })" -Wait
+  $argList = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -CerPath `"$CerPath`""
+  if ($Install) { $argList += " -Install `"$Install`"" }
+  Start-Process powershell -Verb RunAs -ArgumentList $argList -Wait
   return
 }
 Import-Certificate -FilePath $CerPath -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
