@@ -33,8 +33,9 @@ $logo = Join-Path $root "LogoAG.ico"
 if (-not (Test-Path $logo)) { throw "LogoAG.ico introuvable: $logo" }
 
 function FindMakeAppx() {
-  $c = Get-Command makeappx.exe -ErrorAction SilentlyContinue
-  if ($c) { return $c.Source }
+  foreach ($fixed in @("C:\Tools\MSIX-Toolkit\makeappx.exe")) {
+    if (Test-Path $fixed) { return $fixed }
+  }
   foreach ($kit in @("C:\Program Files (x86)\Windows Kits\10\bin")) {
     if (-not (Test-Path $kit)) { continue }
     $hit = Get-ChildItem -Path $kit -Recurse -Filter "makeappx.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
