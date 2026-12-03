@@ -5,8 +5,8 @@ Codes: 1 template présent, 2 tokens connus, 3 quad version, 4 manifest staging 
 #>
 [CmdletBinding()]
 param(
-  [string]$IdentityName = "CREM.AG2",
-  [string]$Publisher = "CN=CREM asbl"
+  [string]$IdentityName = "CREM-asbl.AG2",
+  [string]$Publisher = "CN=89C46E1C-1D29-4D0D-8D34-C74DC047F135"
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"

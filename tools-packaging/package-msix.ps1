@@ -8,8 +8,8 @@ Prototype local non signé (signature via Partner Center/Store). Placeholders Id
 [CmdletBinding()]
 param(
   [ValidateSet("x64", "x86", "both")][string]$Arch = "x64",
-  [string]$IdentityName = "CREM.AG2",
-  [string]$Publisher = "CN=CREM asbl",
+  [string]$IdentityName = "CREM-asbl.AG2",
+  [string]$Publisher = "CN=89C46E1C-1D29-4D0D-8D34-C74DC047F135",
   [switch]$NoPack,
   [string]$StageDir = "",
   [string]$SrcDir = "",
