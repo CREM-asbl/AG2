@@ -6,7 +6,7 @@
   <Identity Name="__IDENTITY_NAME__" Publisher="__PUBLISHER__" Version="__VERSION_QUAD__" ProcessorArchitecture="__ARCH__" />
   <Properties>
     <DisplayName>Apprenti Geometre 2</DisplayName>
-    <PublisherDisplayName>CREM asbl</PublisherDisplayName>
+    <PublisherDisplayName>CREM-asbl</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   <Dependencies>
