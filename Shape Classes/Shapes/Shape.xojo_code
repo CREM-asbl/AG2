@@ -1460,24 +1460,62 @@ Protected Class Shape
 		  Dim i As Integer
 		  dim op as Operation
 
-
 		  Highlighted = true
+
+		  if CurrentContent = nil then
+		    return
+		  end if
 
 		  if not CurrentContent.currentoperation isa delete Then
 		    if not self isa point then
-		      for i = 0 to Ubound(childs)
-		        childs(i).Highlight
-		      next
+		      if childs = nil then
+		        ' skip nil childs array
+		      else
+		        if childs <> nil then
+		          for i = 0 to Ubound(childs)
+		            if childs(i) = nil then
+		              Continue For
+		            end if
+		            childs(i).Highlight
+		          next
+		        end if
+		      end if
 		    end if
 		  end if
 
 		  op = CurrentContent.currentoperation
-		  if IdGroupe <> -1 and ((not op isa Modifier)  and ( ( op isa selectanddragoperation) or (op isa retourner) or (op isa appliquertsf) ) ) then
-		    For i = 0 To objects.groupes(idgroupe).count -1
-		      objects.groupes(idgroupe).item(i).highlighted = true
-		    next
+		  if IdGroupe <> -1 then
+		    if objects = nil then
+		      return
+		    end if
+		    if objects <> nil then
+		      if objects.groupes = nil then
+		        return
+		      end if
+		      if objects.groupes <> nil then
+		        if idgroupe >= 0 then
+		          if idgroupe <= Ubound(objects.groupes) then
+		            if objects.groupes(idgroupe) = nil then
+		              return
+		            end if
+		            if objects.groupes(idgroupe) <> nil then
+		              if op <> nil then
+		                if not op isa Modifier then
+		                  if (op isa selectanddragoperation) or (op isa retourner) or (op isa appliquertsf) then
+		                    For i = 0 To objects.groupes(idgroupe).count -1
+		                      if objects.groupes(idgroupe).item(i) <> nil then
+		                        objects.groupes(idgroupe).item(i).highlighted = true
+		                      end if
+		                    next
+		                  end if
+		                end if
+		              end if
+		            end if
+		          end if
+		        end if
+		      end if
+		    end if
 		  end if
-
 
 		End Sub
 	#tag EndMethod
