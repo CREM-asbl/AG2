@@ -22,6 +22,8 @@ def test_mouseenter_nil_guards():
     text = WINDOW.read_text(encoding="utf-8")
     handler = extract_mouseenter(text)
 
+    # Dico nil guard (issue #101)
+    assert "if Dico = nil then" in handler
     # currentcontent nil guard
     assert "if currentcontent = nil then" in handler
     # currentoperation nil guard
@@ -30,6 +32,8 @@ def test_mouseenter_nil_guards():
     assert "if currentcontent.currentoperation.currentshape <> nil then" in handler
     # currentop zero guard
     assert "if currentcontent.currentop = 0  then" in handler
+    # Histo nil guard (issue #101: OpToCancel dereferences Histo)
+    assert "if currentcontent.Histo = nil then" in handler
     # OpToCancel nil guard
     assert "if  EL = nil then" in handler
     # EL1 nil guard
@@ -40,6 +44,8 @@ def test_mouseenter_nil_guards():
     assert "if EL3 <> nil then" in handler
     # selshape nil guard
     assert "if selshape <> nil then" in handler
+    # TheObjects nil guard (issue #101)
+    assert "if currentcontent.TheObjects = nil then" in handler
     # s nil guard
     assert "if s <> nil then" in handler
 
@@ -49,6 +55,9 @@ def test_mouseenter_nil_guards():
     for line in el2_lines:
         assert line.lstrip().startswith("EL3 = XMLElement(EL2.firstchild)"), line
     assert handler.index("if EL2 <> nil then") < handler.index("EL2.firstchild")
+
+    # can nil guard (issue #101)
+    assert "if can = nil then" in handler
 
     print("OK: all nil guards present in PushButton1_MouseEnter")
 

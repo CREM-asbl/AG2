@@ -3600,6 +3600,10 @@ End
 		  dim n1 as integer
 		  dim s as shape
 
+		  if Dico = nil then
+		    return
+		  end if
+
 		  if currentcontent = nil then
 		    return
 		  end if
@@ -3618,6 +3622,10 @@ End
 		    return
 		  end if
 
+		  if currentcontent.Histo = nil then
+		    return
+		  end if
+
 		  EL = currentcontent.OpToCancel
 		  if  EL = nil then
 		    return
@@ -3631,6 +3639,9 @@ End
 		  Name = EL.GetAttribute(Dico.Value("Type")) + " "+ EL1.GetAttribute("Type")
 		  me.Tooltip = Dico.Value("Cancel") + " " + lowercase(Name)
 		  n1 =val(EL1.GetAttribute("Id"))
+		  if currentcontent.TheObjects = nil then
+		    return
+		  end if
 		  s = currentcontent.TheObjects.GetShape(n1)
 		  if s <> nil then
 		    s.side = -1
@@ -3652,6 +3663,9 @@ End
 		  if selshape <> nil then
 		    selshape.highlight
 		    me.Tooltip = me.Tooltip + " "+  lowercase(Dico.value(Type))
+		  end if
+		  if can = nil then
+		    return
 		  end if
 		  can.refreshbackground
 		End Sub
