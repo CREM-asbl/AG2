@@ -54,7 +54,16 @@ Inherits Bipoint
 		  dim dr as droite
 		  dim w as Basicpoint
 		  
+		  if constructedby = nil then
+		    return nil
+		  end if
+		  if constructedby.shape = nil then
+		    return nil
+		  end if
 		  dr = constructedby.shape.getside(constructedby.data(0))
+		  if dr = nil then
+		    return nil
+		  end if
 		  w0 = dr.secondp-dr.firstp
 		  if dr.longueur < Epsilon then
 		    w0 = w0
@@ -232,19 +241,36 @@ Inherits Bipoint
 		  'Ne concerne que les paraperp
 		  
 		  If paraperp Then
+		    if constructedby = nil then
+		      return
+		    end if
 		    updatecoord
+		    if constructedby.data = nil then
+		      return
+		    end if
 		    if ubound(constructedby.data) >  -1 then
 		      index = constructedby.data(0)
 		      if ubound(constructedby.data) = 2 then
 		        ori = constructedby.data(2)
 		      end if
 		      s = constructedby.shape
+		      if s = nil then
+		        return
+		      end if
+		      if coord = nil then
+		        return
+		      end if
+		      if points(1) = nil then
+		        return
+		      end if
 		      coord.constructparaperp(forme, s.getbibside(index), indexconstructedpoint, ori)
 		      repositionnerpoints
 		      computeextre
 		    end if
-		    if  nextre = 0 then
-		      points(1).hide
+		    if nextre = 0 then
+		      if points(1) <> nil then
+		        points(1).hide
+		      end if
 		    end if
 		  end if
 		  
@@ -340,10 +366,19 @@ Inherits Bipoint
 		  dim i as integer
 		  
 		  for i = n to 1
+		    if Points(i) = nil then
+		      continue
+		    end if
 		    Points(i).MoveTo(p)
 		  next
 		  if (forme mod 3) <> 0 then
+		    if constructedby = nil then
+		      return
+		    end if
 		    constructshape
+		    if nsk = nil then
+		      return
+		    end if
 		    segskull(nsk).update(self)
 		  end if
 		  
