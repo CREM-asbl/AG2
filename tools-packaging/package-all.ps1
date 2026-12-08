@@ -35,6 +35,7 @@ Step "changelog" { & (Join-Path $tp "update-changelog.ps1") -Version $ver }
 if (Active "windows") {
   $archs = if ($WinArch -eq "both") { @("x64", "x86") } else { @($WinArch) }
   foreach ($a in $archs) { Step "win-$a" { & (Join-Path $tp "package-windows.ps1") -Arch $a } }
+  Step "msix-$WinArch" { & (Join-Path $tp "package-msix.ps1") -Arch $WinArch }
 }
 if (Active "linux") { Step "linux" { & (Join-Path $tp "package-linux.ps1") } }
 if (Active "macos") { Step "macos" { & (Join-Path $tp "package-macos.ps1") } }
@@ -47,7 +48,7 @@ if (Active "linux") {
 $dist = Join-Path (Join-Path $root "Builds - AG") "dist"
 $rows | Format-Table -AutoSize | Out-String | Write-Output
 Get-ChildItem -Path $dist -File -ErrorAction SilentlyContinue |
-  Where-Object { $_.Extension -notin @(".iss") } |
+  Where-Object { $_.Extension -notin @(".iss", ".msix", ".msixbundle") } |
   Select-Object Name, @{N = "SizeMB"; E = { [math]::Round($_.Length / 1MB, 2) } } |
   Format-Table -AutoSize | Out-String | Write-Output
 Write-Output "package-all $ver : OK"

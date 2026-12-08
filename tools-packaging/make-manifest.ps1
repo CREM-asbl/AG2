@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
 $ver = (Get-Content (Join-Path $root "VERSION") -Raw).Trim()
 $dist = Join-Path (Join-Path $root "Builds - AG") "dist"
-$files = Get-ChildItem -Path $dist -File | Where-Object { $_.Extension -notin @(".iss", ".json") } | ForEach-Object {
+$files = Get-ChildItem -Path $dist -File | Where-Object { $_.Extension -notin @(".iss", ".json", ".msix", ".msixbundle") } | ForEach-Object {
   $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
   [ordered]@{ name = $_.Name; size = $_.Length; sha256 = $h }
 }

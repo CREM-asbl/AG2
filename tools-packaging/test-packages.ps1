@@ -1,8 +1,8 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS 9 checks porte verte sur dist/.
-Codes: 1 manifest, 2 version match, 3 win exe, 4 win zip, 5 linux tgz,
-6 macos tgz, 7 sha256 manifest, 8 tailles >0, 9 changelog section.
+Codes: 1 manifest, 2 version match, 3 win zip, 4 win msixbundle,
+5 linux tgz, 6 macos tgz, 7 sha256 manifest, 8 tailles >0, 9 changelog section.
 #>
 [CmdletBinding()]
 param([string[]]$Only = @(), [string[]]$Skip = @())
@@ -32,8 +32,8 @@ Check "manifest version=$ver" "common" {
   (Test-Path (Join-Path $dist "manifest.json")) -and
   ((Get-Content (Join-Path $dist "manifest.json") -Raw) -match [regex]::Escape($ver))
 }
-Check "windows exe" "windows" { @(Get-ChildItem -Path $dist -Filter "AG2-*-windows-*.exe" -ErrorAction SilentlyContinue).Count -gt 0 }
 Check "windows zip" "windows" { @(Get-ChildItem -Path $dist -Filter "AG2-*-windows-*.zip" -ErrorAction SilentlyContinue).Count -gt 0 }
+Check "windows msixbundle" "windows" { @(Get-ChildItem -Path $dist -Filter "AG2-*-windows*.msixbundle" -ErrorAction SilentlyContinue).Count -gt 0 }
 Check "linux tgz" "linux" { @(Get-ChildItem -Path $dist -Filter "AG2-*-linux-*.tgz" -ErrorAction SilentlyContinue).Count -gt 0 }
 Check "macos tgz" "macos" { @(Get-ChildItem -Path $dist -Filter "AG2-*-macos-*.tgz" -ErrorAction SilentlyContinue).Count -gt 0 }
 Check "sha256 manifest OK" "common" {
@@ -51,7 +51,7 @@ Check "sha256 manifest OK" "common" {
   }
 }
 Check "tailles > 0" "common" {
-  $fs = @(Get-ChildItem -Path $dist -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -notin @(".iss", ".json") })
+  $fs = @(Get-ChildItem -Path $dist -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -notin @(".iss", ".json", ".msix", ".msixbundle") })
   $fs.Count -gt 0 -and -not (@($fs | Where-Object { $_.Length -eq 0 }).Count -gt 0)
 }
 Check "changelog section $ver" "common" {
