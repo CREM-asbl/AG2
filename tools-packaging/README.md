@@ -4,7 +4,7 @@ Chaîne packaging locale (Xojo 2023r2 IDE manuel, PowerShell Windows).
 
 ## Prérequis
 
-- Xojo 2023r2, Inno Setup 6 (`ISCC.exe`), WSL2 (smoke Linux)
+- Xojo 2023r2, Windows SDK (makeappx, MSIX), WSL2 (smoke Linux)
 - `VERSION` racine = source vérité (ex `2.7.2`)
 
 ## Usage
@@ -22,7 +22,8 @@ Chaîne packaging locale (Xojo 2023r2 IDE manuel, PowerShell Windows).
 .\tools-packaging\watch-builds.ps1
 
 # 4. Verifier
-.\tools-packaging\test-packages.ps1   # 9 checks
+.\tools-packaging\test-packages.ps1   # 9 checks (zip + msixbundle)
+.\tools-packaging\test-msix.ps1       # staging manifest + assets
 .\tools-packaging\test-linux-smoke.ps1  # WSL2
 
 # 5. Publier
@@ -38,11 +39,13 @@ Chaîne packaging locale (Xojo 2023r2 IDE manuel, PowerShell Windows).
 |---|---|
 | `sync-version.ps1` | Aligne AG.xojo_project sur VERSION |
 | `update-changelog.ps1` | Prépend section depuis git log |
-| `package-windows.ps1 -Arch x64\|x86` | ISCC exe + zip portable |
+| `package-windows.ps1 -Arch x64\|x86` | zip portable |
+| `package-msix.ps1 -Arch x64\|x86\|both` | MSIX unsigned + msixbundle (Store, exclu release GitHub) |
 | `package-linux.ps1` | tgz Linux x64 |
 | `package-macos.ps1` | tgz macOS universal (DMG abandonné) |
 | `make-manifest.ps1` | dist/manifest.json (sha256) |
 | `test-packages.ps1` | 9 checks porte verte |
+| `test-msix.ps1` | staging manifest + assets MSIX |
 | `package-all.ps1 -Only/-Skip` | Chaîne complète + tableau SizeMB/Sec |
 | `build.ps1` | Snapshot → poll IDE → package-all |
 | `watch-builds.ps1` | Watcher auto → package-all -Only cible |
@@ -69,4 +72,4 @@ Prereqs on minimal systems: install `xdg-user-dirs`, run
 - `Builds - AG/` ignoré git (builds IDE locaux)
 - `Select-Object -First` partout, jamais `head`
 - Client MAJ : `Connexion/CheckUpdate.xojo_code` lit `url + version.xml`
-- Assoc `.fag`/`.hag` via ISS (HKLM/HKCU + SHChangeNotify)
+- Assoc `.fag`/`.hag` via manifeste MSIX (fileTypeAssociation)

@@ -10,12 +10,12 @@ jobs:
       - uses: actions/checkout@v4
       # Build Xojo via IDE manuel (pas de CLI fiable en 2023r2).
       # Pre-requis: dossiers Builds-AG pre-remplis par build IDE local.
-      - name: Package Inno Setup x64 + x86
+      - name: Package zip portable x64 + x86
         run: |
           .\Builds-AG\tools\package-windows.ps1 -Arch x64
           .\Builds-AG\tools\package-windows.ps1 -Arch x86
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: Builds-AG/dist/AG2-*-windows-*.exe* }
+        with: { name: windows, path: Builds-AG/dist/AG2-*-windows-*.zip* }
   build-linux:
     runs-on: [self-hosted, linux, xojo]
     steps:
