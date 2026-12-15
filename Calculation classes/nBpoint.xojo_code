@@ -302,7 +302,15 @@ Protected Class nBpoint
 		Function computeangle(p as basicpoint, orien as integer) As double
 		  dim e, a as double
 		  
-		  
+		  if p = nil then
+		    return 0
+		  end if
+		  if ubound(tab) < 0 then
+		    return 0
+		  end if
+		  if tab(0) = nil then
+		    return 0
+		  end if
 		  
 		  e = GetAngle(tab(0),p)
 		  a = e - startangle
