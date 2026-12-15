@@ -43,6 +43,13 @@ Protected Module Globals
 
 	#tag Method, Flags = &h0
 		Function Getangle(p as BasicPoint, q as BasicPoint) As double
+		  if p = nil then
+		    return 0
+		  end if
+		  if q = nil then
+		    return 0
+		  end if
+		  
 		  q = q-p
 		  
 		  return q.anglepolaire

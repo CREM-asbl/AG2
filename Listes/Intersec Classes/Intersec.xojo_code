@@ -81,7 +81,11 @@ Inherits SelectOperation
 		      if sh2 isa arc then
 		        for i = 0 to nlig
 		          for j = 0 to ncol
-		            val(i,j) = val(i,j) and arc(sh2).inside(bptinters(i,j) )
+		            if bptinters(i,j) = nil then
+		              val(i,j) = false
+		            elseif val(i,j) then
+		              val(i,j) = arc(sh2).inside(bptinters(i,j) )
+		            end if
 		          next
 		        next
 		      end if
@@ -229,6 +233,7 @@ Inherits SelectOperation
 		      ' Tangence : un seul point d'intersection, pas deux identiques
 		      bptinters(i,0) = b
 		      bptinters(i,1) = nil
+		      val(i,1) = false
 		    case 2
 		      //Ordre déterministe des branches: paramètre signé le long de la
 		      //droite support (firstp -> secondp). L'ancien tri non signé sur

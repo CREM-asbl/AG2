@@ -300,6 +300,9 @@ Inherits Circle
 	#tag Method, Flags = &h0
 		Function Inside(p as BasicPoint) As Boolean
 		  dim a as double
+		  if p = nil then
+		    return false
+		  end if
 		  a = computeangle(p)
 		  return (abs(a) <= abs(arcangle)) 
 		End Function
